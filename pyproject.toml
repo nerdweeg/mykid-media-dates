@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mykid-media-dates"
+version = "0.1.0"
+description = "Give photos and videos downloaded from the MyKid app a proper 'date taken' so Lightroom and other photo apps sort them correctly."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["mykid", "exif", "exiftool", "lightroom", "metadata", "photos", "video"]
+dependencies = [
+    # IANA timezone database for Windows, which has none built in.
+    "tzdata; sys_platform == 'win32'",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Graphics",
+]
+
+[project.urls]
+Homepage = "https://github.com/nerdweeg/mykid-media-dates"
+Issues = "https://github.com/nerdweeg/mykid-media-dates/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+mykid-media-dates = "mykid_media_dates.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["UP006", "UP007", "UP035", "UP045"]  # keep typing.Optional etc. readable on 3.9
