@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from datetime import tzinfo
 from pathlib import Path
 from typing import Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from . import __version__
 from .core import (
@@ -32,11 +33,6 @@ from .core import (
     sidecar_xmp,
 )
 from .exiftool import ExifToolError, find_exiftool, read_tags, write_tags
-
-try:
-    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-except ImportError:  # pragma: no cover - Python < 3.9
-    sys.exit("Python 3.9 or newer is required.")
 
 REPORT_NAME = "mykid-media-dates-report.csv"
 

@@ -4,6 +4,7 @@ import csv
 import json
 import shutil
 import subprocess
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,12 @@ from mykid_media_dates.cli import REPORT_NAME, run
 FIXTURES = Path(__file__).parent / "fixtures"
 EXIFTOOL = shutil.which("exiftool")
 pytestmark = pytest.mark.skipif(EXIFTOOL is None, reason="exiftool not installed")
+
+
+def instant(value: str) -> datetime:
+    """exiftool shows QuickTime (UTC) dates in the machine's local timezone,
+    so compare points in time, not strings."""
+    return datetime.strptime(value, "%Y:%m:%d %H:%M:%S%z")
 
 
 def tags(path: Path) -> dict:
@@ -63,7 +70,7 @@ def test_end_to_end(dirs):
     album = out / "MyKid media 1 Child 2025" / "Juli 2025"
     video = tags(album / "2025-07-15 08-30-00-100000001.mp4")
     assert video["Keys:CreationDate"] == "2025:07:15 09:30:00+02:00"
-    assert video["QuickTime:CreateDate"] == "2025:07:15 09:30:00+02:00"
+    assert instant(video["QuickTime:CreateDate"]) == instant("2025:07:15 09:30:00+02:00")
 
     photo = tags(album / "2025-12-01 14-10-08-100000002.jpg")
     assert photo["ExifIFD:DateTimeOriginal"] == "2025:12:01 14:10:08"

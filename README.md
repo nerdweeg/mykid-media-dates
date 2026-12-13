@@ -73,7 +73,7 @@ Zeroed or placeholder dates (before 1971) count as missing.
 
 ## Installation
 
-You need **Python 3.9+** and **[ExifTool](https://exiftool.org)**.
+You need **Python 3.10+** and **[ExifTool](https://exiftool.org)**.
 
 | OS | Install ExifTool |
 |---|---|
