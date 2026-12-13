@@ -12,16 +12,21 @@ Gives photos and videos downloaded from the **MyKid** kindergarten app a proper
 
 ## The problem
 
-When you select media in MyKid and download it, you get a zip like this:
+When you select media in MyKid and download it, you get a zip with a `MyKid media 1/`
+folder. If the kindergarten uses albums, the files are in one folder per album.
+Otherwise they all sit directly in `MyKid media 1/`, or you get a mix of both:
 
 ```
-MyKid media 1 <Name> 2025 BHG/
-├── Juli 2025/
+MyKid media 1/
+├── Juli 2025/                                ← album (optional)
 │   ├── 2025-07-15 08-30-00-100000001.mp4
 │   └── 2025-07-15 08-31-12-100000002.jpeg
 ├── Sommerfest 2025/
-└── ...
+│   └── ...
+└── 2025-09-01 10-00-00-100000004.jpg         ← or loose files, no albums
 ```
+
+The tool handles any folder layout: it walks every subfolder.
 
 The files have **no usable capture date in their metadata**:
 
@@ -120,9 +125,9 @@ pip install -e .
 
 ```
 input/                         ← the unzipped MyKid download (never modified)
-└── MyKid media 1 <Name> 2025 BHG/...
+└── MyKid media 1/...
 output/                        ← fixed copies, same structure
-├── MyKid media 1 <Name> 2025 BHG/...
+├── MyKid media 1/...
 └── mykid-media-dates-report.csv
 ```
 

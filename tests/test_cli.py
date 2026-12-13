@@ -35,8 +35,11 @@ def tags(path: Path) -> dict:
 @pytest.fixture
 def dirs(tmp_path):
     inp, out = tmp_path / "input", tmp_path / "output"
-    album = inp / "MyKid media 1 Child 2025" / "Juli 2025"
+    # MyKid's zip holds "MyKid media 1/", with album folders and/or loose files.
+    root = inp / "MyKid media 1"
+    album = root / "Juli 2025"
     album.mkdir(parents=True)
+    shutil.copy(FIXTURES / "tiny.jpg", root / "2025-09-01 10-00-00-100000004.jpg")
     shutil.copy(FIXTURES / "tiny.mp4", album / "2025-07-15 08-30-00-100000001.mp4")
     shutil.copy(FIXTURES / "tiny.jpg", album / "2025-12-01 14-10-08-100000002.jpg")
     # A photo that already has a (different) date: must be left alone.
@@ -67,7 +70,7 @@ def test_end_to_end(dirs):
     # Input untouched
     assert before == {p: p.read_bytes() for p in inp.rglob("*") if p.is_file()}
 
-    album = out / "MyKid media 1 Child 2025" / "Juli 2025"
+    album = out / "MyKid media 1" / "Juli 2025"
     video = tags(album / "2025-07-15 08-30-00-100000001.mp4")
     assert video["Keys:CreationDate"] == "2025:07:15 09:30:00+02:00"
     assert instant(video["QuickTime:CreateDate"]) == instant("2025:07:15 09:30:00+02:00")
@@ -79,6 +82,9 @@ def test_end_to_end(dirs):
     kept = tags(album / "2025-07-20 12-00-00-100000003.jpg")
     assert kept["ExifIFD:DateTimeOriginal"] == "2025:07:18 09:15:00"
 
+    loose = tags(out / "MyKid media 1" / "2025-09-01 10-00-00-100000004.jpg")
+    assert loose["ExifIFD:DateTimeOriginal"] == "2025:09:01 11:00:00"
+
     assert (album / "random.jpg").exists()
     assert not (album / "notes.txt").exists()
     assert not (out / ".DS_Store").exists()
@@ -89,6 +95,7 @@ def test_end_to_end(dirs):
         "2025-07-15 08-30-00-100000001.mp4": "set-from-filename",
         "2025-12-01 14-10-08-100000002.jpg": "set-from-filename",
         "2025-07-20 12-00-00-100000003.jpg": "kept-existing",
+        "2025-09-01 10-00-00-100000004.jpg": "set-from-filename",
         "random.jpg": "no-date-found",
         "notes.txt": "skipped-not-media",
     }
@@ -122,7 +129,7 @@ def test_sidecar_fallback_when_file_cannot_be_written(dirs, monkeypatch):
     inp, out = dirs
     assert run(["-i", str(inp), "-o", str(out), "-q"]) == 0
 
-    album = out / "MyKid media 1 Child 2025" / "Juli 2025"
+    album = out / "MyKid media 1" / "Juli 2025"
     sidecar = album / "2025-07-15 08-30-00-100000001.xmp"
     assert sidecar.exists()
     assert tags(sidecar)["XMP-exif:DateTimeOriginal"] == "2025:07:15 09:30:00+02:00"
